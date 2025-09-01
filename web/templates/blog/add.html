@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Add Post{% endblock title %}
+
+
+{% block content %}
+
+    <div id="content-wrap">
+    <main>
+        <div class="register-section">
+            <h2>Add Post</h2>
+            <form method="POST" class="register-form" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    {{form.title}}
+                </div>
+                <div class="form-group">
+                    <label for="text">Text</label>
+                   {{form.text}}
+                </div>
+                <div class="form-group">
+                    <label for="image">image</label>
+                   {{form.image}}
+                </div>
+                <div class="form-group">
+                    <label for="status">status</label>
+                   {{form.status}}
+                </div>
+                <div class="form-group">
+                    <label for="about">Category</label>
+                   {{form.about}}
+                </div>
+                <div class="form-group">
+                    <label for="creatorname">creatorname</label>
+                   {{form.creatorname}}
+                </div>
+                <button type="submit" class="submit-btn">Save</button>
+            </form>
+        </div>
+    </main>
+    </div>
+
+{% endblock content %}

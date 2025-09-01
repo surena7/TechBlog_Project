@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Delete Post{% endblock title %}
+
+
+{% block content %}
+
+    <div id="content-wrap">
+    <main>
+        <div class="register-section">
+            <h2>Delet Post</h2>
+            <form method="POST" class="register-form">
+                {% csrf_token %}
+               <h3 style="text-align:center">Are You Sure About Delete "{{post.title}}" </h3>
+               <br>
+                <button type="submit" class="submit-btn">Delete</button>
+                <hr><br>
+                <a href="{% url "detail" post.id %}" class="submit-btn">Cancel</a>
+            </form>
+        </div>
+    </main>
+    </div>
+
+{% endblock content %}

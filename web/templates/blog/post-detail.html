@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock title %}
+{% block style %}
+
+    /* --- تنظیمات کلی صفحه --- */
+    .post-detail {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        background: #1e1e1e;
+        border-radius: 12px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        color: #ddd;
+    }
+
+    /* --- هدر پست --- */
+    .post-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #444;
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .post-header h1 {
+        font-size: 2rem;
+        color: #fff;
+    }
+
+    /* --- دکمه‌های اکشن (ادیت و حذف) --- */
+    .post-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .btn-danger {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c0392b;
+        transform: scale(1.05);
+    }
+
+    .btn-primary {
+        background: #3498db;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2980b9;
+        transform: scale(1.05);
+    }
+
+    /* --- اطلاعات متا پست --- */
+    .post-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.9rem;
+        color: #aaa;
+        margin-top: 10px;
+    }
+
+    .post-meta i {
+        margin-right: 5px;
+    }
+
+    /* --- تصویر شاخص --- */
+    .featured-image img {
+        width: 100%;
+        border-radius: 10px;
+        margin: 20px 0;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* --- محتوای پست --- */
+    .post-body {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: #ddd;
+    }
+
+    /* --- فرم کامنت --- */
+    .comment-form {
+        background: #2c2c2c;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-top: 2rem;
+    }
+
+    .comment-form h3 {
+        color: #fff;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        font-weight: bold;
+        color: #bbb;
+    }
+
+    .form-group textarea {
+        width: 100%;
+        padding: 0.8rem;
+        border-radius: 6px;
+        border: 1px solid #444;
+        background: #1a1a1a;
+        color: white;
+        resize: vertical;
+        font-size: 1rem;
+    }
+
+    .btn-success {
+        background: #2ecc71;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #27ae60;
+        transform: scale(1.05);
+    }
+
+    /* --- نمایش کامنت‌ها --- */
+    .comments-list {
+        margin-top: 2rem;
+    }
+
+    .comment {
+        background: #262626;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        transition: transform 0.3s ease;
+        position: relative; /* برای قرارگیری آیکن‌ها */
+    }
+
+    .comment:hover {
+        transform: scale(1.02);
+    }
+
+    .comment p {
+        margin: 0;
+    }
+
+    .comment strong {
+        color: #fff;
+    }
+
+    /* --- گزینه‌های Edit و Delete در کامنت‌ها --- */
+    .comment-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        gap: 8px;
+    }
+
+    .comment-actions a {
+        color: #bbb;
+        font-size: 0.9rem;
+        transition: color 0.3s ease;
+    }
+
+    .comment-actions a:hover {
+        color: #fff;
+    }
+
+
+   
+
+
+{% endblock style %}
+
+{% block content %}
+<main class="post-detail">
+    <article class="post-content">
+        <div class="post-header">
+            <h1>{{ post.title }}</h1>
+            {% if request.user == post.author %}
+                <div class="post-actions">
+                    <a href="{% url 'delete' post.id %}" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </a>
+                    <a href="{% url 'edit' post.id %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="post-meta">
+            <span><i class="fas fa-user"></i> {{ post.author }}</span>
+            <span><i class="fas fa-calendar"></i> {{ post.update_time }}</span>
+            <span><i class="fas fa-tag"></i> {{ post.about }}</span>
+            <span><i class="fas fa-eye"></i> {{ post.views }}</span>
+            <div class="like-section">
+                <button id="like-btn" class="btn like-btn">
+                    <span id="heart-icon">🤍</span>
+                    <span id="like-text" style='color:white;'>{% if user in post.likes.all %}Unlike{% else %}Like{% endif %}</span> 
+                    (<span id="like-count" style='color:white;'>{{ post.total_likes }}</span>)
+                </button>
+            </div>
+        
+            
+        </div>
+
+        <div class="featured-image">
+            <img src="{{ post.image.url }}" alt="Post Featured Image">
+        </div>
+
+        <div class="post-body">
+            <p>{{ post.text }}</p>
+        </div>
+    </article>
+
+    <!-- فرم کامنت -->
+    <section class="comments-section">
+        <h3>Leave a Comment</h3>
+        {% if user.is_authenticated %}
+            <form method="post" class="comment-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_text"><i class="fas fa-comment"></i> Comment:</label>
+                    {{ form.text }}
+                </div>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-paper-plane"></i> Submit
+                </button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}" class="btn btn-info">Login to post a comment</a></p>
+        {% endif %}
+    </section>
+
+    <!-- لیست کامنت‌ها -->
+
+    <section class="comments-list">
+        <h3>Comments:</h3>
+        {% for comment in comments %}
+            <div class="comment" id="comment-{{ comment.id }}">
+                <!-- گزینه‌های Edit و Delete در گوشه‌ی راست بالا -->
+                {% if comment.author == user %}
+                    <div class="comment-actions">
+                        <a href="#" 
+                           class="edit-comment-btn" 
+                           title="Edit" 
+                           data-comment-id="{{ comment.id }}">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="#" 
+                           class="delete-comment-btn" 
+                           title="Delete" 
+                           data-comment-id="{{ comment.id }}">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                {% endif %}
+                <p><strong>{{ comment.author }}</strong> - {{ comment.created|date:"F d, Y H:i" }}</p>
+                <p id="comment-text-{{ comment.id }}">{{ comment.text }}</p>
+            </div>
+        {% empty %}
+            <p>No comments yet.</p>
+        {% endfor %}
+    </section>
+
+    
+</main>
+{% endblock content %}
+
+{% block script %}
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // بررسی کنید که آیا صفحه فعلی صفحه جزئیات پست است
+        if (document.getElementById("post-detail-page")) {
+            function getCSRFToken() {
+                let cookieValue = null;
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.startsWith('csrftoken=')) {
+                        cookieValue = cookie.substring('csrftoken='.length);
+                        break;
+                    }
+                }
+                return cookieValue;
+            }
+    
+            // ✅ ویرایش کامنت
+            document.querySelectorAll(".edit-comment-btn").forEach(button => {
+                button.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    let commentId = this.dataset.commentId;
+                    let commentTextElement = document.querySelector(`.comment-text[data-comment-id="${commentId}"]`);
+                    let originalText = commentTextElement.innerText;
+    
+                    let inputField = document.createElement("textarea");
+                    inputField.value = originalText;
+                    inputField.style.width = "100%";
+                    inputField.style.marginBottom = "10px";
+    
+                    let saveButton = document.createElement("button");
+                    saveButton.innerText = "💾 ذخیره";
+                    saveButton.classList.add("btn", "btn-success");
+                    saveButton.addEventListener("click", function () {
+                        let newText = inputField.value;
+    
+                        fetch(`/edit-comment/${commentId}/`, {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken": getCSRFToken(),
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+                            body: new URLSearchParams({ "text": newText })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.message) {
+                                alert(data.message);  // 🎉 نمایش پیام موفقیت
+                                commentTextElement.innerText = newText;
+                                commentTextElement.style.display = "block";
+                                inputField.remove();
+                                saveButton.remove();
+                            } else {
+                                alert(data.error);  // ⚠️ نمایش پیام خطا
+                            }
+                        });
+                    });
+    
+                    commentTextElement.style.display = "none";
+                    commentTextElement.after(inputField, saveButton);
+                });
+            });
+    
+            // 🗑️ حذف کامنت
+            document.querySelectorAll(".delete-comment-btn").forEach(button => {
+                button.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    let commentId = this.dataset.commentId;
+                    let commentElement = document.querySelector(`.comment[data-comment-id="${commentId}"]`);
+    
+                    if (confirm("❓ آیا مطمئن هستید که می‌خواهید این کامنت را حذف کنید؟")) {
+                        fetch(`/delete-comment/${commentId}/`, {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken": getCSRFToken()
+                            }
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.message) {
+                                alert(data.message);  // 🎉 نمایش پیام موفقیت
+                                commentElement.remove();
+                            } else {
+                                alert(data.error);  // ⚠️ نمایش پیام خطا
+                            }
+                        });
+                    }
+                });
+            });
+        }
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+        const likeBtn = document.getElementById("like-btn");
+        const likeCount = document.getElementById("like-count");
+        const heartIcon = document.getElementById("heart-icon");
+        const likeText = document.getElementById("like-text");
+        const postId = "{{ post.id }}";
+    
+        function getCSRFToken() {
+            let cookieValue = null;
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.startsWith('csrftoken=')) {
+                    cookieValue = cookie.substring('csrftoken='.length);
+                    break;
+                }
+            }
+            return cookieValue;
+        }
+    
+        function animateLike(liked, totalLikes) {
+            heartIcon.classList.add("heart-animate");
+            likeCount.classList.add("counter-animate");
+    
+            heartIcon.textContent = liked ? "❤️" : "🤍";
+            likeText.textContent = liked ? "Unlike" : "Like";
+    
+            let currentCount = parseInt(likeCount.textContent);
+            let difference = totalLikes - currentCount;
+            let step = difference > 0 ? 1 : -1;
+            let interval = setInterval(() => {
+                currentCount += step;
+                likeCount.textContent = currentCount;
+                if (currentCount === totalLikes) clearInterval(interval);
+            }, 50);
+    
+            setTimeout(() => {
+                heartIcon.classList.remove("heart-animate");
+                likeCount.classList.remove("counter-animate");
+            }, 400);
+        }
+    
+        likeBtn.addEventListener("click", function () {
+            fetch(`/like/${postId}/`, {
+                method: "POST",
+                headers: { "X-CSRFToken": getCSRFToken() }
+            })
+            .then(response => response.json())
+            .then(data => animateLike(data.liked, data.total_likes));
+        });
+    });
+    
+</script>
+{% endblock script %}
